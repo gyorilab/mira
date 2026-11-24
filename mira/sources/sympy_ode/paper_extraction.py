@@ -23,6 +23,9 @@ from mira.sources.sympy_ode.agent_pipeline import (
     PipelineResult,
     execute_template_model_from_sympy_odes,
 )
+from mira.sources.sympy_ode.annotation_pipeline import (
+    annotate_template_model
+)
 
 from mira.openai_utility import OpenAIClient
 from mira.metamodel import Scenario, TemplateModel
@@ -116,6 +119,7 @@ def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
         tm = execute_template_model_from_sympy_odes(ode=ode,
                                                     attempt_grounding=True,
                                                     client=client)
+        _  = annotate_template_model(template_model=tm, pmid=pmid)
         scenarios = xml_extractor.extract_parameters(client=client,
                                                      template_model=tm)
 
