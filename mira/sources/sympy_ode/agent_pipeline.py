@@ -527,7 +527,8 @@ def execute_template_model_from_sympy_odes(
     Returns
     -------
     :
-        The TemplateModel created from the sympy ODEs.
+        The TemplateModel created from the sympy ODEs, None if there are no
+        ODEs.
     """
     ode_str = ode.final_ode_str
     if ode_str is None:
@@ -551,7 +552,10 @@ def execute_template_model_from_sympy_odes(
 
     odes = local_dict.get("odes")
     assert odes is not None, "The code should define a variable called `odes`"
-    
+    if not odes:
+        logger.info("ODE list is empty, cannot create TemplateModel")
+        return None
+
     # Part 2: Fix any MIRA OdeModel errors
     success, error = test_ode_model(odes)
     if not success:
