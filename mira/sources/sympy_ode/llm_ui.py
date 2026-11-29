@@ -12,7 +12,7 @@ from mira.modeling.amr.petrinet import AMRPetriNetModel
 from .llm_util import image_to_odes_str, pdf_to_odes_str, \
     CodeExecutionError
 from .agent_pipeline import run_multi_agent_pipeline, \
-    execute_template_model_from_sympy_odes
+    execute_template_model_from_sympy_odes, ExtractionResult, PipelineResult
 from .proxies import openai_client
 from .paper_extraction import get_template_model_from_pmid
 
@@ -77,8 +77,10 @@ def upload_image():
         # User submitted a result_text for processing
         if result_text:
             try:
+                ode = PipelineResult(
+                    extraction=ExtractionResult(ode_str=result_text))
                 template_model = execute_template_model_from_sympy_odes(
-                    result_text, attempt_grounding=True, client=openai_client
+                    ode, attempt_grounding=True, client=openai_client
                 )
             except CodeExecutionError as e:
                 # If there is an error executing the code, return the error message
