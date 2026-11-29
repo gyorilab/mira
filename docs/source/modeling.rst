@@ -49,6 +49,12 @@ PyGOM model generation (:py:mod:`mira.modeling.pygom`)
     :members:
     :show-inheritance:
 
+Starsim model generation (:py:mod:`mira.modeling.starsim`)
+----------------------------------------------------------
+.. automodule:: mira.modeling.starsim
+    :members:
+    :show-inheritance:
+
 ACSets Petri net model generation (:py:mod:`mira.modeling.acsets.petri`)
 ------------------------------------------------------------------------
 .. automodule:: mira.modeling.acsets.petri
