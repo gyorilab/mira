@@ -2,7 +2,8 @@ import os
 import unittest
 
 from mira.openai_utility import OpenAIClient
-from mira.sources.sympy_ode.agent_pipeline import execute_template_model_from_sympy_odes
+from mira.sources.sympy_ode.agent_pipeline import \
+    execute_template_model_from_sympy_odes, ExtractionResult, PipelineResult
 
 
 @unittest.skipIf(
@@ -32,8 +33,9 @@ odes = [
 ]"""
 
     client = OpenAIClient()
+    ode = PipelineResult(extraction=ExtractionResult(ode_str=ode_str))
     tm = execute_template_model_from_sympy_odes(
-        ode_str, attempt_grounding=True, client=client
+        ode, attempt_grounding=True, client=client
     )
     assert tm is not None
     for concept in tm.get_concepts_map().values():
