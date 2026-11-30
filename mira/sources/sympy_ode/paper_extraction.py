@@ -106,7 +106,7 @@ def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
     xml_extractor = XmlExtractor(pmid, pmc)
 
     if parameter_only:
-        tm, ode = None, None
+        tm, ode, annotation_result = None, None, None
         scenarios = xml_extractor.extract_parameters(client=client)
     else:
         if extractor == 'xml':
@@ -119,9 +119,9 @@ def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
         tm = execute_template_model_from_sympy_odes(ode=ode,
                                                     attempt_grounding=True,
                                                     client=client)
-        _  = annotate_template_model(template_model=tm, pmid=pmid)
+        annotation_result = annotate_template_model(template_model=tm, pmid=pmid)
         scenarios = xml_extractor.extract_parameters(client=client,
                                                      template_model=tm)
 
     del xml_extractor
-    return tm, ode, scenarios
+    return tm, ode, annotation_result, scenarios

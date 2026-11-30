@@ -157,7 +157,7 @@ def upload_image():
                     result_text = ode.final_ode_str
 
         elif input_type == "text" and pmid:
-            _, ode, _ = get_template_model_from_pmid(
+            _, ode, _,  _ = get_template_model_from_pmid(
                 pmid=pmid, ode_extraction_method="text",
                 client=openai_client)
             result_text = ode.final_ode_str
