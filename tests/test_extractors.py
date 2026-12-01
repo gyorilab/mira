@@ -1,6 +1,8 @@
 import sys
 import types
 
+from mira.sources.sympy_ode.agent_pipeline import \
+    ExtractionResult, GroundingResult, PipelineResult
 from mira.sources.sympy_ode.extractors import base
 from mira.sources.sympy_ode.extractors.glmocr_hf import GlmOcrHfExtractor
 
@@ -41,3 +43,17 @@ def test_supplementary_retry_reads_supplementary_output(tmp_path,
     assert "supp" in texts[0]
     assert "main" not in texts[0]
     assert extractor.output_name == "1"
+
+
+def test_supplementary_retry_returns_found_odes(tmp_path, monkeypatch):
+    extractor = make_extractor(tmp_path, monkeypatch)
+    found = PipelineResult(
+        extraction=ExtractionResult(ode_str="odes = [...]"),
+        grounding=GroundingResult(concepts={"S": {}}))
+    empty = PipelineResult(extraction=ExtractionResult(ode_str=None))
+    original = PipelineResult()
+    for retry, expected in [(found, found), (empty, original)]:
+        monkeypatch.setattr(base, "run_multi_agent_pipeline",
+                            lambda client, **kwargs: retry)
+        assert extractor._extract_with_supplementary(None, original) \
+            is expected

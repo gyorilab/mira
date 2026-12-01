@@ -343,7 +343,8 @@ class PdfExtractor(Extractor):
         if (
             new_ode is not None
             and new_ode.extraction.ode_str is not None
-            and new_ode.extraction.concepts
+            and new_ode.grounding is not None
+            and new_ode.grounding.concepts
         ):
             return new_ode
         return ode
