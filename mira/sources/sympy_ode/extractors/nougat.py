@@ -40,7 +40,7 @@ class NougatExtractor(PdfExtractor):
 
         out_dir = self.paper_base / "nougat"
         out_dir.mkdir(parents=True, exist_ok=True)
-        md_file = out_dir / f"{self.pmid}.md"
+        md_file = out_dir / f"{self.output_name}.md"
 
         if md_file.is_file():
             logger.info(f"Found existing Nougat output at {md_file}, "

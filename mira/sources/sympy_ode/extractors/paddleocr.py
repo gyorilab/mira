@@ -60,7 +60,7 @@ class PaddleOCRExtractor(PdfExtractor):
     def _get_text_inputs(self, out_dir):
         import re
 
-        md_file = out_dir / f"{self.pmid}.md"
+        md_file = out_dir / f"{self.output_name}.md"
 
         if md_file.is_file():
             logger.info(f"Found existing PaddleOCR output at {md_file}, "
@@ -108,8 +108,9 @@ class PaddleOCRExtractor(PdfExtractor):
         import numpy as np
         from PIL import Image
 
-        images_dir = out_dir / "images" / self.pmid
-        formula_images_file = out_dir / f"{self.pmid}_formula_images.json"
+        images_dir = out_dir / "images" / self.output_name
+        formula_images_file = \
+            out_dir / f"{self.output_name}_formula_images.json"
 
         if formula_images_file.is_file():
             logger.info(f"Found existing PaddleOCR formula image manifest "

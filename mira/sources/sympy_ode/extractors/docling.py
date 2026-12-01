@@ -29,7 +29,7 @@ class DoclingExtractor(PdfExtractor):
 
         out_dir = self.paper_base / "docling"
         out_dir.mkdir(parents=True, exist_ok=True)
-        json_file = out_dir / f"{self.pmid}.json"
+        json_file = out_dir / f"{self.output_name}.json"
 
         if json_file.is_file():
             logger.info(f"Found existing Docling output at {json_file}, "
