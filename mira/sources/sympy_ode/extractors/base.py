@@ -155,6 +155,13 @@ class PdfExtractor(Extractor):
         self._supplementary_pdf_file = None
         self._supplementary_pdf_searched = False
 
+    @property
+    def output_name(self):
+        """Return the file name stem for outputs of the current PDF."""
+        if self.pdf_file == self._supplementary_pdf_file:
+            return f"{self.pmid}_supplementary"
+        return self.pmid
+
     def _ensure_pdf(self):
         """Return the path to the paper's PDF, downloading it if needed."""
         extracted_subdirectory = self.paper_base / self.pmc

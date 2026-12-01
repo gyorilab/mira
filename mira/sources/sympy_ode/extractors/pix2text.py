@@ -39,7 +39,7 @@ class Pix2TextExtractor(PdfExtractor):
 
         out_dir = self.paper_base / "pix2text"
         out_dir.mkdir(parents=True, exist_ok=True)
-        md_file = out_dir / f"{self.pmid}.md"
+        md_file = out_dir / f"{self.output_name}.md"
 
         if md_file.is_file():
             logger.info(f"Found existing Pix2Text output at {md_file}, "
@@ -52,7 +52,7 @@ class Pix2TextExtractor(PdfExtractor):
             doc = p2t.recognize_pdf(str(self.pdf_file),resized_shape=768,)
             markdown_text = doc.to_markdown(
                 out_dir=str(out_dir),
-                markdown_fn=f"{self.pmid}.md",
+                markdown_fn=f"{self.output_name}.md",
             )
             with open(md_file, "w") as f:
                 f.write(markdown_text)

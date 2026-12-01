@@ -22,7 +22,7 @@ class MarkerExtractor(PdfExtractor):
         from marker.output import save_output
 
         out_dir = self.paper_base / "marker"
-        html_file = out_dir / f"{self.pmid}.html"
+        html_file = out_dir / f"{self.output_name}.html"
         out_dir.mkdir(parents=True, exist_ok=True)
 
         # If the html file already exists, skip running the Marker pipeline and
@@ -38,7 +38,7 @@ class MarkerExtractor(PdfExtractor):
                 renderer="marker.renderers.html.HTMLRenderer"
             )
             rendered = converter(str(self.pdf_file))
-            save_output(rendered, out_dir, fname_base=self.pmid)
+            save_output(rendered, out_dir, fname_base=self.output_name)
 
             del converter
             del models
