@@ -157,7 +157,7 @@ def stratify(
 
     keep_unstratified_parameters = set()
     all_param_mappings = defaultdict(set)
-    for template in template_model.templates:
+    for template_idx, template in enumerate(template_model.templates):
         # If the template doesn't have any concepts that need to be stratified
         # then we can just keep it as is and skip the rest of the loop
         if not set(template.get_concept_names()) - exclude_concepts:
@@ -182,7 +182,7 @@ def stratify(
             template_strata = []
             new_template = deepcopy(template)
             new_template.name = \
-                f"{template.name if template.name else 't'}_{stratum}"
+                f"{template.name or f't{template_idx + 1}'}_{stratum}"
             # We have to make sure that we only add the stratum to the
             # list of template strata if we stratified any of the non-controllers
             # in this first for loop
