@@ -54,7 +54,8 @@ EXTRACTORS = {
 
 def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
                                  ode_extraction_method: ExtractionMethod = "text",
-                                 client=None, parameter_only=False) \
+                                 client=None, parameter_only=False,
+                                 annotation_only=False) \
         -> Tuple[Optional[TemplateModel], Optional[PipelineResult],
                  List[Scenario]]:
     """
@@ -108,6 +109,9 @@ def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
     if parameter_only:
         tm, ode, annotation_result = None, None, None
         scenarios = xml_extractor.extract_parameters(client=client)
+    elif annotation_only:
+        tm, ode, annotation_result, scenarios = None, None, None, None
+        annotation_result = annotate_template_model(template_model=tm, pmid=pmid)
     else:
         if extractor == 'xml':
             extractor_obj = xml_extractor

@@ -637,7 +637,7 @@ def write_annotations(template_model: TemplateModel,
 
 
 def annotate_template_model(
-    template_model: TemplateModel,
+    template_model: Optional[TemplateModel],
     pmid: Optional[str] = None,
     dkg_rest_url: Optional[str] = None,
     spacy_model_name: Optional[str] = "en_core_web_trf",
@@ -663,7 +663,7 @@ def annotate_template_model(
         An AnnotationResult with the terms, the dropped terms and their
         provenance
     """
-    if not pmid and template_model.annotations:
+    if not pmid and template_model and template_model.annotations:
         pmid = next((r.split(":", 1)[1] for r in
                      template_model.annotations.references
                      if r.lower().startswith("pubmed:")), None)
@@ -680,6 +680,9 @@ def annotate_template_model(
         result.status, result.error = "failed", str(e)
         return result
     drop_subsumed_terms(result)
+    if not template_model:
+        logger.info("  No TemplateModel given, skipping annotation write")
+        return result
     result.annotations = write_annotations(template_model, result)
     logger.info(result)
     logger.info("PIPELINE COMPLETE")
