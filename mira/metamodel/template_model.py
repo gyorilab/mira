@@ -1057,11 +1057,49 @@ class TemplateModel:
 
         return graph
 
-    def set_rate_law(self, template_name, rate_law, local_dict=None):
-        """Set the rate law of a template with a given name."""
-        for template in self.templates:
+    def set_rate_law(self, template_name, rate_law, local_dict=None,
+                     update_controllers=True):
+        """Set the rate law of every template with a given name.
+
+        See set_template_rate_law for update_controllers.
+        """
+        for index, template in enumerate(self.templates):
             if template.name == template_name:
-                template.set_rate_law(rate_law, local_dict=local_dict)
+                self.set_template_rate_law(
+                    index, rate_law, local_dict=local_dict,
+                    update_controllers=update_controllers)
+
+    def set_template_rate_law(self, index, rate_law, local_dict=None,
+                              update_controllers=True):
+        """Set the rate law of the template at a given position.
+
+        Use this when templates are unnamed or names repeat. With
+        update_controllers, the template's type and controllers are rebuilt
+        from the new rate law: every compartment in it except the subject
+        becomes a controller.
+        """
+        from mira.sources.util import transition_to_templates
+
+        template = self.templates[index]
+        template.set_rate_law(rate_law, local_dict=local_dict)
+        if not update_controllers or template.rate_law is None or \
+                isinstance(template, (NaturalReplication,
+                                      ControlledReplication,
+                                      MultiConversion, ReversibleFlux,
+                                      StaticConcept)):
+            return
+        concepts = self.get_concepts_name_map()
+        subject = getattr(template, "subject", None)
+        outcome = getattr(template, "outcome", None)
+        in_rate = {s.name for s in template.rate_law.free_symbols}
+        controllers = [concepts[n] for n in sorted(in_rate & set(concepts))
+                       if subject is None or n != subject.name]
+        new = next(transition_to_templates(
+            [subject] if subject else [], [outcome] if outcome else [],
+            controllers, template.rate_law,
+            template.name, template.display_name))
+        new.provenance = getattr(template, "provenance", [])
+        self.templates[index] = new
 
     def draw_graph(
         self,

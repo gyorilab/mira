@@ -381,3 +381,36 @@ def test_set_rate_law():
     assert isinstance(tm.templates[0].rate_law, sympy.Expr)
     assert sorted(tm.templates[0].rate_law.
                   free_symbols, key=str)[0].name == 'beta'
+
+
+def test_set_rate_law_updates_controllers():
+    S, E, I = (Concept(name=n) for n in "SEI")
+    s, e, i, beta = sympy.symbols("S E I beta")
+    tm = TemplateModel(templates=[ControlledConversion(
+        subject=S, outcome=E, controller=I, rate_law=beta * s * i,
+        name="inf")])
+
+    tm.set_rate_law("inf", beta * s * (i + e))
+    assert isinstance(tm.templates[0], GroupedControlledConversion)
+    assert [c.name for c in tm.templates[0].controllers] == ["E", "I"]
+
+    tm.set_rate_law("inf", beta * s)
+    assert isinstance(tm.templates[0], NaturalConversion)
+
+    tm.set_rate_law("inf", beta * s * i, update_controllers=False)
+    assert isinstance(tm.templates[0], NaturalConversion)
+
+
+def test_set_template_rate_law_by_index():
+    S, E, I = (Concept(name=n) for n in "SEI")
+    s, e, i, beta, alpha = sympy.symbols("S E I beta alpha")
+    tm = TemplateModel(templates=[
+        ControlledConversion(subject=S, outcome=E, controller=I,
+                             rate_law=beta * s * i),            # unnamed
+        NaturalConversion(subject=E, outcome=I, rate_law=alpha * e),  # unnamed
+    ])
+    tm.set_template_rate_law(0, beta * s * (i + e))
+    assert isinstance(tm.templates[0], GroupedControlledConversion)
+    assert tm.templates[0].name is None
+    assert isinstance(tm.templates[1], NaturalConversion)
+    assert tm.templates[1].rate_law == alpha * e   # the other one is untouched

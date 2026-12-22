@@ -23,6 +23,9 @@ from mira.sources.sympy_ode.agent_pipeline import (
     PipelineResult,
     execute_template_model_from_sympy_odes,
 )
+from mira.sources.sympy_ode.annotation_pipeline import (
+    annotate_template_model
+)
 
 from mira.openai_utility import OpenAIClient
 from mira.metamodel import Scenario, TemplateModel
@@ -51,7 +54,8 @@ EXTRACTORS = {
 
 def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
                                  ode_extraction_method: ExtractionMethod = "text",
-                                 client=None, parameter_only=False) \
+                                 client=None, parameter_only=False,
+                                 annotation_only=False) \
         -> Tuple[Optional[TemplateModel], Optional[PipelineResult],
                  List[Scenario]]:
     """
@@ -103,8 +107,11 @@ def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
     xml_extractor = XmlExtractor(pmid, pmc)
 
     if parameter_only:
-        tm, ode = None, None
+        tm, ode, annotation_result = None, None, None
         scenarios = xml_extractor.extract_parameters(client=client)
+    elif annotation_only:
+        tm, ode, annotation_result, scenarios = None, None, None, None
+        annotation_result = annotate_template_model(template_model=tm, pmid=pmid)
     else:
         if extractor == 'xml':
             extractor_obj = xml_extractor
@@ -116,8 +123,9 @@ def get_template_model_from_pmid(pmid: str, extractor: str = "mineru",
         tm = execute_template_model_from_sympy_odes(ode=ode,
                                                     attempt_grounding=True,
                                                     client=client)
+        annotation_result = annotate_template_model(template_model=tm, pmid=pmid)
         scenarios = xml_extractor.extract_parameters(client=client,
                                                      template_model=tm)
 
     del xml_extractor
-    return tm, ode, scenarios
+    return tm, ode, annotation_result, scenarios

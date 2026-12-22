@@ -204,7 +204,7 @@ def extract_odes(
         logger.info(f"  ERROR extracting ODEs: {e}")
         return ExtractionResult(status="failed", error=str(e))
 
-    if ode_str == "odes = []":
+    if "odes = []" in ode_str:
         logger.info("  WARNING: No ODE string found in input")
         ode_str = None
     else:
